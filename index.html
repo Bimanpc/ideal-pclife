@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>getBeverage – React.js σε ένα αρχείο</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      margin: 0; padding: 2rem; line-height: 1.5;
+      background: #f6f5fb; color: #1c1b22;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 1.4rem; margin-bottom: .25rem; }
+    .sub { color: #5b5766; margin-top: 0; font-size: .95rem; }
+    .card {
+      background: #fff; border: 1px solid #e2e0ec; border-radius: 12px;
+      padding: 1rem 1.25rem; margin: 1rem 0;
+    }
+    label { display: block; font-weight: 600; margin-bottom: .4rem; }
+    input[type="number"] {
+      width: 120px; padding: .5rem .6rem; font-size: 1rem;
+      border: 1px solid #c9c6d6; border-radius: 8px;
+    }
+    input[type="range"] { width: 100%; margin-top: .75rem; }
+    .result { font-size: 1.05rem; }
+    .badge {
+      display: inline-block; padding: .15rem .6rem; border-radius: 999px;
+      font-weight: 700; font-size: .95rem;
+    }
+    .beer { background: #fdf0d5; color: #7a4b00; }
+    .juice { background: #e4f6e7; color: #175c26; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    pre {
+      background: #1c1b22; color: #eceaf5; padding: .85rem 1rem;
+      border-radius: 10px; overflow-x: auto; font-size: .85rem; margin: .5rem 0 0;
+    }
+    table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+    th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid #e2e0ec; }
+    th { color: #5b5766; font-weight: 600; }
+    .ok { color: #175c26; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- 1. React + ReactDOM (UMD builds) -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <!-- 2. Babel Standalone, ώστε να μεταφράζεται το JSX μέσα στον browser -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel" data-presets="react">
+    const { useState } = React;
+
+    /* ---------- 1η έκδοση: if / else ---------- */
+    function getBeverage(age) {
+      if (age >= 21) {
+        return "Beer";
+      } else {
+        return "Juice";
+      }
+    }
+
+    /* ---------- 2η έκδοση: ternary operator ---------- */
+    function getBeverageTernary(age) {
+      return age >= 21 ? "Beer" : "Juice";
+    }
+
+    const CODE_IF = `function getBeverage(age) {
+  if (age >= 21) {
+    return "Beer";
+  } else {
+    return "Juice";
+  }
+}`;
+
+    const CODE_TERNARY = `function getBeverage(age) {
+  return (age >= 21) ? "Beer" : "Juice";
+}`;
+
+    function Badge({ value }) {
+      const cls = value === "Beer" ? "beer" : "juice";
+      return <span className={"badge " + cls}>{value}</span>;
+    }
+
+    function App() {
+      const [age, setAge] = useState(20);
+
+      const isEmpty = age === "" || age === null;
+      const numAge = isEmpty ? NaN : Number(age);
+      const valid = Number.isFinite(numAge);
+
+      const resultIf = valid ? getBeverage(numAge) : "—";
+      const resultTernary = valid ? getBeverageTernary(numAge) : "—";
+      const same = valid && resultIf === resultTernary;
+
+      const demoAges = [17, 20, 21, 30];
+
+      return (
+        <div className="wrap">
+          <h1>getBeverage(age) σε React.js</h1>
+          <p className="sub">
+            Μία μόνο σελίδα HTML: React 18 + Babel Standalone από CDN, χωρίς build tools.
+          </p>
+
+          <div className="card">
+            <label htmlFor="age">Ηλικία (age)</label>
+            <input
+              id="age"
+              type="number"
+              min="0"
+              max="120"
+              value={age}
+              onChange={(e) => setAge(e.target.value)}
+            />
+            <input
+              type="range"
+              min="0"
+              max="120"
+              value={valid ? numAge : 0}
+              onChange={(e) => setAge(e.target.value)}
+              aria-label="Ηλικία με slider"
+            />
+
+            <p className="result">
+              <code>getBeverage({valid ? numAge : "?"})</code> →{" "}
+              {valid ? <Badge value={resultIf} /> : <em>δώσε έγκυρη ηλικία</em>}
+            </p>
+            <p className="result">
+              <code>getBeverageTernary({valid ? numAge : "?"})</code> →{" "}
+              {valid ? <Badge value={resultTernary} /> : <em>δώσε έγκυρη ηλικία</em>}
+            </p>
+            {valid && (
+              <p className={same ? "ok" : ""}>
+                {same
+                  ? "✓ Οι δύο εκδόσεις επιστρέφουν το ίδιο αποτέλεσμα."
+                  : "✗ Τα αποτελέσματα διαφέρουν."}
+              </p>
+            )}
+          </div>
+
+          <div className="card">
+            <strong>Έλεγχος σε αντιπροσωπευτικές τιμές</strong>
+            <table>
+              <thead>
+                <tr>
+                  <th>age</th>
+                  <th>if / else</th>
+                  <th>ternary</th>
+                </tr>
+              </thead>
+              <tbody>
+                {demoAges.map((a) => (
+                  <tr key={a}>
+                    <td>{a}</td>
+                    <td><Badge value={getBeverage(a)} /></td>
+                    <td><Badge value={getBeverageTernary(a)} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="card">
+            <strong>Πριν</strong>
+            <pre><code>{CODE_IF}</code></pre>
+            <strong style={{ display: "block", marginTop: "1rem" }}>Μετά (ternary)</strong>
+            <pre><code>{CODE_TERNARY}</code></pre>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
